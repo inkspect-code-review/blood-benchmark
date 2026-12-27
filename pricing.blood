@@ -15,7 +15,7 @@ fn Cart.subtotal(cart: Cart) -> u64 {
 }
 
 fn Cart.discount(cart: Cart) -> u64 {
-    if cart.member { cart.subtotal() / 10 } else { 0 }
+    if cart.member { (cart.subtotal() + cart.wrapping()) / 10 } else { 0 }
 }
 
 fn Cart.wrapping(cart: Cart) -> u64 {
