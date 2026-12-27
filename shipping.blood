@@ -1,0 +1,8 @@
+namespace shop
+
+priv const FREE_SHIPPING_CENTS: u64 = 5000
+priv const POSTAGE_CENTS: u64 = 500
+
+fn shipping(net_merchandise: u64) -> u64 {
+    if net_merchandise >= FREE_SHIPPING_CENTS { 0 } else { POSTAGE_CENTS }
+}

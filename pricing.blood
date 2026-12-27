@@ -1,0 +1,23 @@
+namespace shop
+
+@derive(Copy)
+struct Cart {
+    copies: u16,
+    member: bool = false,
+    gift_wrap: bool = false,
+}
+
+priv const COPY_CENTS: u64 = 2500
+priv const WRAP_CENTS: u64 = 600
+
+fn Cart.subtotal(cart: Cart) -> u64 {
+    cart.copies.to_u64() * COPY_CENTS
+}
+
+fn Cart.discount(cart: Cart) -> u64 {
+    if cart.member { cart.subtotal() / 10 } else { 0 }
+}
+
+fn Cart.wrapping(cart: Cart) -> u64 {
+    if cart.gift_wrap { WRAP_CENTS } else { 0 }
+}

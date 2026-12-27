@@ -1,0 +1,26 @@
+namespace shop
+
+@derive(Copy)
+struct Receipt {
+    id: u64,
+    subtotal: u64,
+    discount: u64,
+    wrapping: u64,
+    postage: u64,
+}
+
+fn receipt(id: u64, cart: Cart) -> Receipt {
+    let subtotal = cart.subtotal()
+    let discount = cart.discount()
+    Receipt {
+        id,
+        subtotal,
+        discount,
+        wrapping: cart.wrapping(),
+        postage: shipping(subtotal - discount),
+    }
+}
+
+fn Receipt.total(r: Receipt) -> u64 {
+    r.subtotal - r.discount + r.wrapping + r.postage
+}

@@ -1,0 +1,49 @@
+namespace shop
+
+@derive(Copy)
+priv enum Status { Reserved, Cancelled, Shipped }
+
+@derive(Copy)
+priv struct Order {
+    copies: u16,
+    status: Status = .Reserved,
+}
+
+struct Store {
+    priv available: u16,
+    priv orders: Vec<Order>,
+}
+
+fn Store.new(stock: u16) -> Store {
+    Store { available: stock, orders: [] }
+}
+
+fn Store.stock(store: Store) -> u16 {
+    store.available
+}
+
+fn Store.place(mut store: Store, cart: Cart) -> Option<Receipt> {
+    if cart.copies == 0 || cart.copies > store.available { return .None }
+    store.available -= cart.copies
+    store.orders.push(Order { copies: cart.copies })
+    .Some(receipt(store.orders.len(), cart))
+}
+
+// IDs start at one. Keep completed orders in place so IDs are never reused.
+priv fn Store.pending(store: Store, id: u64) -> bool {
+    if id == 0 || id > store.orders.len() { return false }
+    store.orders[id - 1].status is .Reserved
+}
+
+fn Store.cancel(mut store: Store, id: u64) -> bool {
+    if !store.pending(id) { return false }
+    store.orders[id - 1].status = .Cancelled
+    store.available += store.orders[id - 1].copies
+    true
+}
+
+fn Store.ship(mut store: Store, id: u64) -> bool {
+    if !store.pending(id) { return false }
+    store.orders[id - 1].status = .Shipped
+    true
+}

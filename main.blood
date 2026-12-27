@@ -1,0 +1,26 @@
+namespace shop
+
+fn money(cents: u64) -> str {
+    let whole = cents / 100
+    let fraction = cents % 100
+    let pad = if fraction < 10 { "0" } else { "" }
+    "$$$whole.$pad$fraction"
+}
+
+fn summary(r: Receipt) -> str {
+    "Order #${r.id}  Books ${money(r.subtotal)}  Discount ${money(r.discount)}  Wrap ${money(r.wrapping)}  Shipping ${money(r.postage)}  Total ${money(r.total())}\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let store = Store.new(5)
+    let .Some(first) = store.place(copies: 2, member: true, gift_wrap: true) else { return }
+    let .Some(second) = store.place(copies: 2) else { return }
+    std.sys.Stdio.write_out(summary(first))?
+    std.sys.Stdio.write_out(summary(second))?
+    if store.cancel(first.id) {
+        std.sys.Stdio.write_out("Cancelled #${first.id}. ${store.stock()} copies available.\n")?
+    }
+    if store.ship(second.id) {
+        std.sys.Stdio.write_out("Shipped #${second.id}. ${store.stock()} copies available.\n")?
+    }
+}
