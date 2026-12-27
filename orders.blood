@@ -36,7 +36,8 @@ priv fn Store.pending(store: Store, id: u64) -> bool {
 }
 
 fn Store.cancel(mut store: Store, id: u64) -> bool {
-    if !store.pending(id) { return false }
+    if id == 0 || id > store.orders.len() { return false }
+    if store.orders[id - 1].status is .Shipped { return false }
     store.orders[id - 1].status = .Cancelled
     store.available += store.orders[id - 1].copies
     true
